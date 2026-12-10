@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 160" role="img" aria-label="AkunLapis — tiga lapis kartu bertumpuk">
+  <rect x="10" y="58" width="180" height="76" rx="14" fill="#ffffff" stroke="#14171c" stroke-width="6"/>
+  <rect x="34" y="38" width="180" height="76" rx="14" fill="#e8edff" stroke="#14171c" stroke-width="6"/>
+  <rect x="58" y="18" width="180" height="76" rx="14" fill="#2f5bea" stroke="#14171c" stroke-width="6"/>
+  <rect x="78" y="42" width="70" height="12" rx="6" fill="#ffffff"/>
+  <text x="262" y="98" font-family="Inter, system-ui, sans-serif" font-size="44" font-weight="700" fill="#14171c">AkunLapis</text>
+</svg>

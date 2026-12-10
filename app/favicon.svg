@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-label="AkunLapis">
+  <rect width="64" height="64" fill="#fffbf2"/>
+  <rect x="6" y="28" width="40" height="26" rx="5" fill="#ffffff" stroke="#14171c" stroke-width="3"/>
+  <rect x="11" y="19" width="40" height="26" rx="5" fill="#e8edff" stroke="#14171c" stroke-width="3"/>
+  <rect x="16" y="10" width="40" height="26" rx="5" fill="#2f5bea" stroke="#14171c" stroke-width="3"/>
+  <rect x="22" y="19" width="16" height="4" rx="2" fill="#ffffff"/>
+</svg>

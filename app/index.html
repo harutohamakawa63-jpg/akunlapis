@@ -1,0 +1,107 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>AkunLapis — Prototipe Web</title>
+<meta name="description" content="Container multi-akun dengan monitor kuota dan notifikasi. Data tersimpan di browser ini.">
+<meta property="og:title" content="AkunLapis — Semua akun, satu layar">
+<meta property="og:description" content="Satu layar, semua akun terlihat. Data tersimpan di browser ini saja.">
+<meta property="og:image" content="og-1200x630.png">
+<meta property="og:type" content="website">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="icon" type="image/png" sizes="32x32" href="favicon-32.png">
+<link rel="icon" type="image/png" sizes="48x48" href="favicon-48.png">
+<link rel="apple-touch-icon" href="icon-1024.png">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<a class="skip-link" href="#main">Lewati ke konten utama</a>
+<header class="app-header">
+  <div class="header-inner">
+    <div>
+      <h1><img class="logo" src="logo.svg" alt="AkunLapis" width="180" height="60"></h1>
+      <p class="subtitle">Container multi-akun — data tersimpan di browser ini</p>
+    </div>
+    <p class="prototype-badge" aria-label="Prototipe, bukan aplikasi asli">Prototipe</p>
+  </div>
+</header>
+
+<main id="main" class="content" tabindex="-1">
+  <div id="view" aria-live="polite"></div>
+</main>
+
+<nav class="bottom-nav" aria-label="Navigasi utama">
+  <a href="#/akun" data-nav="akun" aria-current="false">Akun</a>
+  <a href="#/monitor" data-nav="monitor" aria-current="false">Monitor</a>
+  <a href="#/sesi" data-nav="sesi" aria-current="false">Sesi</a>
+  <a href="#/notifikasi" data-nav="notifikasi" aria-current="false">Notifikasi <span id="nav-badge" class="badge" hidden>0</span></a>
+</nav>
+
+<dialog id="account-sheet" class="sheet" aria-labelledby="sheet-title">
+  <form id="account-form" method="dialog">
+    <h2 id="sheet-title">Tambah akun</h2>
+    <p class="muted">Profil baru memakai sesi terpisah. Nama terdeteksi diisi manual di prototipe web ini.</p>
+    <div class="field">
+      <label for="account-name">Nama akun</label>
+      <input id="account-name" name="account-name" type="text" maxlength="60" placeholder="Nama akun, contoh Akun kerja" autocomplete="off">
+      <p class="field-error" id="name-error" hidden>Nama itu sudah dipakai. Coba nama lain.</p>
+    </div>
+    <div class="field">
+      <label for="detected-name">Nama terdeteksi (opsional)</label>
+      <input id="detected-name" name="detected-name" type="text" maxlength="60" placeholder="Nama yang tampil di kartu" autocomplete="off">
+    </div>
+    <div class="field">
+      <label for="account-status">Status awal</label>
+      <select id="account-status" name="account-status">
+        <option value="new">Baru</option>
+        <option value="active">Aktif</option>
+      </select>
+    </div>
+    <div class="sheet-actions">
+      <button type="button" class="btn btn-secondary" id="sheet-cancel">Batal</button>
+      <button type="submit" class="btn btn-primary" id="sheet-submit">Simpan akun</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="quota-sheet" class="sheet" aria-labelledby="quota-title">
+  <form id="quota-form" method="dialog">
+    <h2 id="quota-title">Sync kuota</h2>
+    <p class="muted">Salin angka kuota dari situs kerja dan isi di sini. Aplikasi ini tidak membaca kuota otomatis dari situs kerja. Waktu sync dicatat dari waktu nyata saat Anda menyimpan.</p>
+    <div class="field">
+      <label for="quota-weekly">Kuota Weekly, persen terpakai (0 sampai 100)</label>
+      <input id="quota-weekly" name="quota-weekly" type="number" step="1">
+    </div>
+    <div class="field">
+      <label for="quota-additional">Token Tambahan, persen terpakai (0 sampai 100)</label>
+      <input id="quota-additional" name="quota-additional" type="number" step="1">
+    </div>
+    <div class="field">
+      <label for="quota-remaining">Sisa Token Tambahan (opsional)</label>
+      <input id="quota-remaining" name="quota-remaining" type="number" step="1">
+    </div>
+    <div class="field">
+      <label for="quota-reset">Tanggal reset Weekly (opsional)</label>
+      <input id="quota-reset" name="quota-reset" type="date">
+    </div>
+    <div class="field">
+      <label><input id="quota-permanent" name="quota-permanent" type="checkbox"> Token Tambahan tidak kedaluwarsa</label>
+    </div>
+    <p class="field-error" id="quota-error" hidden></p>
+    <div class="sheet-actions">
+      <button type="button" class="btn btn-secondary" id="quota-cancel">Batal</button>
+      <button type="submit" class="btn btn-primary" id="quota-submit">Simpan kuota</button>
+    </div>
+  </form>
+</dialog>
+
+<div id="toast" class="toast" role="status" aria-live="polite" hidden></div>
+
+<script src="app.js"></script>
+<footer class="app-footer">
+  <p>AkunLapis — prototipe web. <a href="privacy.html">Kebijakan Privasi</a> · <a href="terms.html">Syarat Penggunaan</a></p>
+</footer>
+</body>
+</html>
