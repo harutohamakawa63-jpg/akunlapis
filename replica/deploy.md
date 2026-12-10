@@ -15,12 +15,20 @@ dipasang, dan production build diputuskan sebagai situs statis (lihat item di
 bawah). Item yang tertutup dicentang dengan bukti; item yang masih gagal tetap
 gagal dengan alasan jujur.
 
+Pembaruan 2026-12-10 15:54 WIB (waitlist, dukungan, log error lokal): halaman
+waitlist + dukungan dibuat dan ditautkan di footer, log error lokal ditambahkan
+ke `app.js` dan panel Monitor, test dijalankan ulang (63/63 Playwright,
+25/25 smoke — 22 lama + 3 baru untuk log error), single-file diregenerasi
+(72.259 byte). Item yang tertutup dicentang dengan bukti di bawah; analytics/
+uptime eksternal tetap belum live.
+
 ## Preflight (semua harus lolos)
 
 - [x] e2e suite green: **63 passed / 63, 0 gagal** — dijalankan ulang 2026-12-10
-  07:09 WIB setelah 10 string voice baru diterapkan dan selector `e2e/` diperbarui,
-  durasi 1,3 menit, `npx playwright test`. Smoke test lapisan data Node: 22 lulus,
-  0 gagal. Lolos.
+  15:53 WIB setelah halaman waitlist/dukungan dan log error lokal ditambahkan,
+  durasi 1,3 menit, `npx playwright test`. Smoke test lapisan data Node: 25 lulus,
+  0 gagal (22 lama + 3 baru untuk log error: cap 20, log rusak, hapus log).
+  `node --check app/app.js` lolos. Lolos.
 - [x] no open S1 or S2 bugs — 0 terbuka (replica/bugs.md: BUG-001 s.d. BUG-006
   semua fixed; S1: 0, S2: 1 sudah diperbaiki). Lolos.
 - [ ] parity: all must-haves done — **GAGAL.** `parity.py` dijalankan ulang
@@ -45,10 +53,12 @@ gagal dengan alasan jujur.
   dan tidak ada spending yang diizinkan, jadi prototipe ini diputuskan
   di-deploy sebagai situs statis (`app/` + single-file), bukan Next.js.
   Bukti: `node --check app/app.js` lolos; `replica/multi-akun.html`
-  diregenerasi dari `app/` terbaru pada 2026-12-10, **69.288 byte** (sebelumnya
-  67.984 byte); disajikan lewat `python3 -m http.server`, halaman utama,
-  privacy, terms, logo, favicon, icon, dan OG semuanya mengembalikan HTTP 200;
-  Playwright 63/63 lulus tanpa console error fatal. Tidak ada build
+  diregenerasi dari `app/` terbaru pada 2026-12-10 15:54 WIB, **72.259 byte**
+  (sebelumnya 69.288 byte); disajikan lewat `python3 -m http.server`, halaman
+  utama, privacy, terms, waitlist, support, logo, favicon, icon, dan OG
+  semuanya mengembalikan HTTP 200; Playwright 63/63 lulus tanpa console error
+  fatal (satu-satunya pageerror saat verifikasi adalah error uji yang sengaja
+  dilempar untuk membuktikan log error lokal bekerja). Tidak ada build
   Next.js/Vercel dan schema.sql belum pernah dijalankan — dinyatakan di sini,
   bukan disembunyikan.
 - [~] privacy policy and terms live, every processor listed — **dokumen
@@ -87,6 +97,22 @@ gagal dengan alasan jujur.
   di prototipe ini), dan `og:image` masih relatif (`og-1200x630.png`) —
   perlu URL absolut saat deploy ke domain. Judul halaman sudah milik
   AkunLapis.
+- [x] waitlist + URL support — **selesai (lokal), 2026-12-10 15:54 WIB.**
+  `app/waitlist.html` (4.541 byte) dan `app/support.html` (3.485 byte) dibuat
+  dengan gaya Neo-Bento yang sama, ditautkan di footer aplikasi (bersama
+  privacy/terms) dan salinannya ada di `replica/launch/waitlist.md` dan
+  `replica/launch/support.md`. Waitlist menyimpan nama + email HANYA di
+  localStorage browser pengguna (kunci `akunlapis-waitlist-v1`), dengan teks
+  jujur di halaman itu bahwa daftar belum terkirim ke server mana pun dan
+  perlu diisi ulang bila server waitlist dibangun nanti; jumlah yang
+  ditampilkan adalah jumlah entri lokal browser itu, bukan jumlah global.
+  Support berisi FAQ dari `launch/landing.md` dan tautan nyata ke GitHub
+  Issues repo (https://github.com/harutohamakawa63-jpg/akunlapis/issues)
+  sebagai jalur dukungan, dan menyatakan jujur tidak ada email support /
+  live chat. Tidak ada alamat email support yang difabrikasi. Verifikasi
+  browser nyata: formulir menyimpan 1 entri dengan email benar, duplikat
+  ditolak, tautan Issues ada. Belum bisa disebut "live" karena belum ada
+  situs live/host — sama seperti privacy/terms.
 
 ## Production
 
@@ -119,9 +145,16 @@ gagal dengan alasan jujur.
 
 ## Watch
 
-- [ ] error tracking — **belum live.** Tidak ada Sentry atau sejenisnya di
-  `app/`; `replica/launch/launch-plan.md` menyatakan status ini apa adanya.
-  Tidak ada akun analytics/Sentry yang dibuat dalam perbaikan ini.
+- [~] error tracking — **sebagian: log error lokal saja, eksternal belum live.**
+  `app/app.js` kini menangkap `window.onerror` dan `unhandledrejection` dan
+  menyimpan maksimal 20 entri terakhir di localStorage browser pengguna
+  (kunci `akunlapis-errors-v1`, tidak pernah dikirim ke mana pun), ditampilkan
+  di panel "Log error lokal" di halaman Monitor dengan tombol hapus log.
+  Verifikasi browser nyata 2026-12-10: error uji yang dilempar tercatat di
+  panel, tombol hapus mengosongkan log; smoke test ERR-1 s.d. ERR-3 lulus
+  (cap 20, log rusak, hapus log). Ini BUKAN Sentry dan bukan error tracking
+  eksternal — tidak ada akun analytics/Sentry yang dibuat. Analytics dan
+  uptime eksternal tetap belum live (lihat di bawah).
 - [ ] uptime checks — **tidak ada** (tidak ada situs live).
 - [ ] analytics — **belum live.** Tidak ada analytics di prototipe.
 - [ ] core flow done on the live site, desktop and phone — **tidak ada situs
@@ -143,12 +176,47 @@ gagal dengan alasan jujur.
 - Production build diputuskan sebagai situs statis dan didokumentasikan;
   single-file diregenerasi (69.288 byte).
 
+## Pekerjaan yang selesai dalam perbaikan web 2026-12-10 15:54 WIB
+(waitlist, dukungan, log error lokal)
+
+- Halaman waitlist (`app/waitlist.html` + `replica/launch/waitlist.md`) dan
+  dukungan (`app/support.html` + `replica/launch/support.md`) dibuat dengan
+  gaya Neo-Bento yang sama dan ditautkan di footer aplikasi (index, privacy,
+  terms). Waitlist menyimpan nama + email hanya di localStorage browser
+  pengguna (`akunlapis-waitlist-v1`) dengan teks jujur bahwa daftar belum
+  terkirim ke server mana pun; support memakai tautan nyata GitHub Issues
+  dan menyatakan tidak ada email support/live chat.
+- Log error lokal: penangkap `window.onerror`/`unhandledrejection` di
+  `app/app.js`, cap 20 entri di `akunlapis-errors-v1`, panel "Log error lokal"
+  di Monitor dengan tombol hapus; 3 cek smoke baru (ERR-1 s.d. ERR-3) lulus.
+  Kebijakan privasi diperbarui (HTML + Markdown) agar menyebut log lokal ini.
+- Verifikasi: Playwright 63/63 lulus, smoke 25/25 lulus, `node --check`
+  lolos, kontras WCAG 14 pasang 0 gagal AA, semua halaman dan aset HTTP 200,
+  single-file diregenerasi (72.259 byte). `features.csv` TIDAK diubah:
+  waitlist bukan fitur original, dan menambahkannya akan mengubah skor
+  parity 72,0 yang mengukur perbandingan terhadap original.
+- Repo GitHub https://github.com/harutohamakawa63-jpg/akunlapis sudah ada
+  (52 file, commit terbaru 264b56b via upload web). Perubahan lokal langkah
+  ini BELUM masuk repo — lihat daftar file di bawah.
+
+## File yang berubah/baru dalam langkah ini (perlu di-upload ke repo GitHub)
+
+- Baru: `app/waitlist.html`, `app/support.html`,
+  `replica/launch/waitlist.md`, `replica/launch/support.md`.
+- Diubah: `app/app.js` (log error lokal + panel Monitor),
+  `app/index.html`, `app/privacy.html`, `app/terms.html` (tautan footer
+  waitlist/dukungan; privacy juga menyebut log error lokal),
+  `replica/launch/privacy.md` (menyebut log error lokal),
+  `replica/multi-akun.html` (diregenerasi, 72.259 byte),
+  `smoke-data.js` (3 cek baru ERR-1 s.d. ERR-3; total cek 25),
+  `replica/deploy.md` (dokumen ini).
+
 ## Pekerjaan lain yang masih kurang (dari langkah sebelumnya)
 
 - Cek trademark resmi (USPTO/EUIPO/WIPO/Kanada) dan cek domain untuk
   "AkunLapis" belum dijalankan.
-- Waitlist/beta, URL support, dan formulir belum ada.
-- Error tracking, uptime check, dan analytics belum live.
+- Error tracking, uptime check, dan analytics eksternal belum live
+  (hanya log error lokal yang selesai).
 - Domain belum dibeli (oleh pengguna), DNS + HTTPS belum diatur.
 - Izin deploy dari pengguna belum diminta/diberikan — langkah ini memang
   berhenti di preflight.
@@ -172,9 +240,13 @@ gagal dengan alasan jujur.
    terpasang; tersisa template email dan URL absolut og:image saat deploy.**
 6. Buat database produksi terpisah + backup + migrasi, dan set env var di host
    — hanya berlaku bila ada server; saat ini tidak berlaku (statis).
-7. Pasang error tracking, uptime check, dan analytics.
+7. Pasang error tracking, uptime check, dan analytics eksternal —
+   **sebagian:** log error lokal selesai (2026-12-10); eksternal (Sentry,
+   uptime, analytics) tetap belum live dan butuh akun/layanan yang tidak
+   dibuat di sini.
 8. Beli domain (oleh pengguna), atur DNS + HTTPS, pilih canonical host.
-9. Buat waitlist + URL support.
+9. ~~Buat waitlist + URL support~~ — **selesai (lokal) 2026-12-10; "live"
+   mengikuti deploy statis.**
 10. Jalankan cek trademark resmi dan cek domain.
 11. ~~Terapkan 10 string voice baru + jalankan ulang 63 test Playwright~~ —
     **selesai 2026-12-10: 63/63 lulus.**

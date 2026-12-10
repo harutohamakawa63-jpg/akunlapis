@@ -557,6 +557,8 @@ p { margin: 0 0 var(--space-2) 0; }
 var EXTERNAL_SITE_URL = 'https://muse.ai';
 
 var STORAGE_KEY = 'akunlapis-v1';
+var ERROR_LOG_KEY = 'akunlapis-errors-v1';
+var MAX_ERROR_LOG = 20;
 var MAX_WARM = 3;
 var MAX_UPLOAD_BYTES = 10 * 1024 * 1024;
 var ALLOWED_UPLOAD_EXTENSIONS = ['pdf', 'png', 'jpg', 'jpeg', 'gif', 'webp', 'txt', 'md', 'csv', 'doc', 'docx', 'xls', 'xlsx', 'ppt', 'pptx', 'zip'];
@@ -640,6 +642,43 @@ function storageSizeKb() {
   } catch (e) {
     return null;
   }
+}
+
+/* Log error lokal saja: maksimal 20 entri terakhir, tersimpan di
+   localStorage browser ini (key akunlapis-errors-v1), tidak pernah
+   dikirim ke server mana pun. Bukan Sentry dan bukan analytics. */
+function loadErrorLog() {
+  try {
+    if (typeof localStorage === 'undefined') return [];
+    var raw = localStorage.getItem(ERROR_LOG_KEY);
+    if (!raw) return [];
+    var parsed = JSON.parse(raw);
+    if (!isArray(parsed)) return [];
+    return parsed.filter(function (e) { return e && typeof e.message === 'string' && typeof e.time === 'string'; }).slice(0, MAX_ERROR_LOG);
+  } catch (e) {
+    return [];
+  }
+}
+
+function recordError(message, source) {
+  try {
+    var clean = String(message == null ? 'Error tidak diketahui' : message).slice(0, 300);
+    var entries = loadErrorLog();
+    entries.unshift({ message: clean, source: String(source || '').slice(0, 200), time: new Date().toISOString() });
+    if (typeof localStorage !== 'undefined') localStorage.setItem(ERROR_LOG_KEY, JSON.stringify(entries.slice(0, MAX_ERROR_LOG)));
+    return entries.slice(0, MAX_ERROR_LOG);
+  } catch (e) {
+    return [];
+  }
+}
+
+function listErrorLog() { return loadErrorLog(); }
+
+function clearErrorLog() {
+  try {
+    if (typeof localStorage !== 'undefined') localStorage.removeItem(ERROR_LOG_KEY);
+  } catch (e) { /* abaikan: log sudah tidak bisa dihapus pun tetap lokal */ }
+  return [];
 }
 
 function todayKey() {
@@ -1115,7 +1154,11 @@ if (typeof module !== 'undefined' && module.exports) {
     getAccountNotes: getAccountNotes,
     setAccountNotes: setAccountNotes,
     stageUpload: stageUpload,
-    listDownloads: listDownloads
+    listDownloads: listDownloads,
+    ERROR_LOG_KEY: ERROR_LOG_KEY,
+    recordError: recordError,
+    listErrorLog: listErrorLog,
+    clearErrorLog: clearErrorLog
   };
 }
 
@@ -1246,6 +1289,15 @@ function renderMonitor() {
     '<div class="stat"><span>Data tersimpan</span><strong>' + (m.profileStorageKb === null ? 'Tidak tersedia' : m.profileStorageKb + ' KB') + '</strong></div>' +
     '<div class="stat"><span>WebView</span><strong>Tidak berlaku di web</strong></div></div>' +
     '<div class="card"><h3>Probe situs kerja</h3><p>Tidak dijalankan. Aplikasi ini tidak memanggil situs kerja, jadi tidak ada status atau latensi yang bisa dilaporkan.</p></div>' +
+    '<div class="card"><h3>Log error lokal</h3><p class="muted">Maksimal 20 error terakhir, tersimpan di browser ini saja dan tidak dikirim ke mana pun. Ini bukan Sentry dan bukan error tracking eksternal.</p>' +
+    (function () {
+      var log = listErrorLog();
+      if (!log.length) return '<p>Belum ada error tercatat.</p>';
+      return '<ul class="task-list">' + log.map(function (e) {
+        return '<li>' + esc(e.message) + (e.source ? ' — ' + esc(e.source) : '') + '<br><span class="muted">' + formatDate(e.time) + '</span></li>';
+      }).join('') + '</ul>';
+    })() +
+    '<p><button class="btn btn-small" data-clear-error-log="1">Hapus log error</button></p></div>' +
     '<div class="card"><h3>Aktivitas 7 hari</h3><p class="muted">Jumlah aksi yang Anda lakukan di aplikasi ini per hari. Hari tanpa aksi tercatat 0.</p><div class="chart" role="img" aria-label="Grafik aktivitas 7 hari">' +
     m.activity7Days.map(function (d) {
       return '<div style="height:' + Math.round(d.count / maxActivity * 100) + '%" title="' + d.label + ': ' + d.count + '"></div>';
@@ -1466,6 +1518,15 @@ function route() {
 }
 
 if (HAS_DOM) {
+  /* Penangkap error lokal saja: catat ke log lokal, jangan kirim ke mana pun. */
+  window.addEventListener('error', function (e) {
+    recordError(e && e.message ? e.message : 'Error tidak diketahui', e && e.filename ? e.filename : '');
+  });
+  window.addEventListener('unhandledrejection', function (e) {
+    var reason = e && e.reason ? (e.reason.message || String(e.reason)) : 'Promise ditolak tanpa alasan';
+    recordError(reason, 'unhandledrejection');
+  });
+
   window.addEventListener('hashchange', route);
 
   var sheet = document.getElementById('account-sheet');
@@ -1552,8 +1613,9 @@ if (HAS_DOM) {
   });
 
   document.addEventListener('click', function (e) {
-    var t = e.target.closest('[data-filter],[data-open-sheet],[data-open-workspace],[data-rename],[data-reset],[data-sync],[data-expire],[data-delete],[data-close-session],[data-open-notif],[data-read-notif],[data-delete-notif],[data-delete-task],[data-switch-account],[data-quick],[data-back],[data-stage-upload],[data-request-notif],[data-mark-login],[data-save-notes]');
+    var t = e.target.closest('[data-filter],[data-open-sheet],[data-open-workspace],[data-rename],[data-reset],[data-sync],[data-expire],[data-delete],[data-close-session],[data-open-notif],[data-read-notif],[data-delete-notif],[data-delete-task],[data-switch-account],[data-quick],[data-back],[data-stage-upload],[data-request-notif],[data-mark-login],[data-save-notes],[data-clear-error-log]');
     if (!t) return;
+    if (t.hasAttribute('data-clear-error-log')) { clearErrorLog(); showToast('Log error dihapus.'); route(); return; }
     if (t.hasAttribute('data-filter')) { state.filter = t.getAttribute('data-filter'); renderAccounts(); return; }
     if (t.hasAttribute('data-open-sheet')) { openSheet(null); return; }
     if (t.hasAttribute('data-open-workspace')) {
@@ -1669,7 +1731,7 @@ if (HAS_DOM) {
 
 </script>
 <footer class="app-footer">
-  <p>AkunLapis — prototipe web. <a href="../app/privacy.html">Kebijakan Privasi</a> · <a href="../app/terms.html">Syarat Penggunaan</a></p>
+  <p>AkunLapis — prototipe web. <a href="../app/privacy.html">Kebijakan Privasi</a> · <a href="../app/terms.html">Syarat Penggunaan</a> · <a href="../app/waitlist.html">Waitlist</a> · <a href="../app/support.html">Dukungan</a></p>
 </footer>
 </body>
 </html>
