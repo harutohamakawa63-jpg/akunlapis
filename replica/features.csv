@@ -1,0 +1,25 @@
+feature,area,priority,original,clone,notes
+Isolasi sesi multi-profil per akun (cookies localStorage storage WebView),accounts,must,yes,partial,Data tiap akun dipisah di localStorage tapi cookie dan storage tidak terisolasi seperti WebView Android
+Tambah akun baru,accounts,must,yes,yes,Bottom sheet S02 dengan validasi nama duplikat dan maks 60 karakter dan tersimpan persisten
+Rename akun,accounts,must,yes,yes,Sheet edit nama dengan validasi duplikat dan tersimpan persisten
+Reset sesi akun,accounts,must,yes,yes,Cookie dan RAM direset dan sesi warm dihapus dan tersimpan persisten
+Hapus akun,accounts,must,yes,yes,Konfirmasi dulu dan sesi tugas notifikasi dan catatan ikut terhapus
+Daftar akun dengan filter Semua Aktif Baru,accounts,must,yes,yes,Chip Semua Aktif Baru di S01 dan mulai kosong
+Indikator Cookie Tersimpan dan RAM Aktif,accounts,must,yes,yes,Cookie hanya Ya setelah user menandai login sendiri dan RAM dari sesi aktif nyata
+Buka muse.ai di WebView workspace,workspace,must,yes,partial,Workspace dengan catatan dan tugas per akun dan tautan keluar ke situs kerja di tab baru dan tanpa iframe
+Floating account switcher draggable simpan posisi terakhir,workspace,must,yes,yes,"Panel ganti akun dan drag posisi; posisi tersimpan di localStorage sebagai jarak dari tepi kanan/bawah agar panel tidak meluber ke bawah viewport (BUG-004, BUG-005 diperbaiki)"
+File chooser upload di WebView,workspace,must,yes,partial,Staging lokal maks 10 MB dan tipe allowlist dan hanya metadata yang disimpan
+DownloadManager untuk unduhan,workspace,must,yes,partial,Daftar staging di workspace dan bukan DownloadManager Android
+Penanganan tombol Back di WebView,workspace,must,yes,partial,Tombol Kembali pakai history.back dan bukan Back WebView
+Monitor telemetri lokal heap RAM storage versi WebView grafik 7 hari probe muse.ai,monitor,should,yes,partial,Hanya data nyata yang tersedia dan probe tidak dijalankan dan WebView tidak berlaku di web dan grafik dari aksi nyata
+Sync kuota Weekly dan Additional Tokens otomatis,monitor,should,yes,partial,Sync manual dari input user dengan lastSyncAt waktu nyata dan tanpa endpoint privat
+Auto-detect nama akun dari document.title dan Identity,accounts,should,yes,partial,Nama terdeteksi diisi manual karena iframe lintas origin tidak bisa membaca title
+Deteksi pesan masuk dan notifikasi Android deep-link ke akun,notifications,should,yes,partial,Notifikasi hanya dari aksi nyata di aplikasi dengan deep-link dan Notification API browser opsional; deep-link kini mengaktifkan akun terkait sebelum render workspace (BUG-001 diperbaiki)
+Deteksi approvals tertunda badge dan channel notifikasi,notifications,should,yes,partial,Badge approval dihitung dari notifikasi approval belum dibaca dan tanpa channel Android
+Status VM dan Session Expired dari /api/session VmStatePill,monitor,could,yes,yes,Pill dari status sesi lokal nyata dan bukan dari /api/session
+Ringkasan Scheduled Tasks dan Ops kartu MUSE OPS di Monitor,monitor,could,yes,yes,Ringkasan Ops dihitung dari data tersimpan dan tugas CRUD persisten dan nama kartu netral
+Floating Quick-Bar Chats Search Settings trigger klik elemen web,workspace,could,yes,partial,Chip Chats Search Settings mengubah area kerja dan bukan klik DOM
+Optimasi release R8 minification resource shrinking high refresh rate,build,could,yes,no,Tidak berlaku di prototipe web statis tanpa build step
+muse.ai web app itu sendiri,platform,skip,yes,skip,Milik situs kerja dan bukan bagian yang bisa dibangun ulang
+Server Action fetchSubscriptionAction dan /api/session milik muse.ai,platform,skip,yes,skip,Endpoint internal bisa berubah
+Nama logo dan branding Muse dan muse.ai,brand,skip,yes,skip,Harus rebrand total sebelum launch

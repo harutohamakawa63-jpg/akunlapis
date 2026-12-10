@@ -1,0 +1,185 @@
+# Deploy checklist: AkunLapis (prototipe web)
+
+Date: 2026-12-10  Commit: tidak ada commit git (proyek belum di-version control)  Go from user: belum — langkah ini hanya preflight, bukan deploy
+
+Keputusan: **DEPLOY DITAHAN.** Preflight masih gagal pada beberapa item (lihat di bawah).
+Sesuai skill replica_deploy, deploy dihentikan bila ada satu kegagalan. Tidak ada
+akun hosting yang dibuat, tidak ada domain yang dibeli, tidak ada kartu/password/
+live key yang dimasukkan, tidak ada repo yang dihubungkan ke Vercel/Netlify,
+tidak ada DNS yang diatur, tidak ada proyek database produksi, dan Stripe tidak
+dipindah ke live mode (tidak ada Stripe di prototipe ini).
+
+Pembaruan 2026-12-10 (perbaikan web): 10 string voice baru diterapkan dan test
+dijalankan ulang (63/63), privacy policy + terms ditulis, aset brand dibuat dan
+dipasang, dan production build diputuskan sebagai situs statis (lihat item di
+bawah). Item yang tertutup dicentang dengan bukti; item yang masih gagal tetap
+gagal dengan alasan jujur.
+
+## Preflight (semua harus lolos)
+
+- [x] e2e suite green: **63 passed / 63, 0 gagal** — dijalankan ulang 2026-12-10
+  07:09 WIB setelah 10 string voice baru diterapkan dan selector `e2e/` diperbarui,
+  durasi 1,3 menit, `npx playwright test`. Smoke test lapisan data Node: 22 lulus,
+  0 gagal. Lolos.
+- [x] no open S1 or S2 bugs — 0 terbuka (replica/bugs.md: BUG-001 s.d. BUG-006
+  semua fixed; S1: 0, S2: 1 sudah diperbaiki). Lolos.
+- [ ] parity: all must-haves done — **GAGAL.** `parity.py` dijalankan ulang
+  2026-12-10: skor **72,0 / 100**, must-have **7 dari 12** selesai, 5 partial:
+  isolasi sesi multi-profil, WebView workspace, file chooser upload,
+  DownloadManager, tombol Back WebView. Kelimanya hanya bisa ditutup Android
+  native. Ambang ship 80 tidak tercapai. Pekerjaan web ini tidak mengubah
+  features.csv dan tidak mengubah skor.
+- [ ] rebrand sweep clean (`sweep.py` exit 0) — **GAGAL.** Dijalankan ulang
+  2026-12-10: exit 1, 1 temuan: `app/app.js:10`
+  `var EXTERNAL_SITE_URL = 'https://muse.ai';`. Temuan ini disengaja dan
+  didokumentasikan (tautan keluar fungsional ke situs kerja, bukan sisa
+  branding). **Keputusan yang dicatat:** tautan ini TIDAK dihapus hanya demi
+  exit 0, karena tombol "Buka situs kerja di tab baru" adalah bagian dari
+  alur inti workspace; menghapusnya merusak alur inti. Sweep tetap tidak
+  bersih penuh dan skill mensyaratkan exit 0 tanpa pengecualian sebelum deploy.
+- [x] store listing passes (`listing.py` exit 0), if shipping to stores —
+  **0 errors, 0 warnings**, dijalankan ulang 2026-12-10. Lolos sebagai lint;
+  belum ada pengiriman ke store.
+- [x] production build passes — **LOLOS sebagai situs statis (keputusan
+  2026-12-10).** Stack Next.js/Supabase dari architecture.md belum dibangun
+  dan tidak ada spending yang diizinkan, jadi prototipe ini diputuskan
+  di-deploy sebagai situs statis (`app/` + single-file), bukan Next.js.
+  Bukti: `node --check app/app.js` lolos; `replica/multi-akun.html`
+  diregenerasi dari `app/` terbaru pada 2026-12-10, **69.288 byte** (sebelumnya
+  67.984 byte); disajikan lewat `python3 -m http.server`, halaman utama,
+  privacy, terms, logo, favicon, icon, dan OG semuanya mengembalikan HTTP 200;
+  Playwright 63/63 lulus tanpa console error fatal. Tidak ada build
+  Next.js/Vercel dan schema.sql belum pernah dijalankan — dinyatakan di sini,
+  bukan disembunyikan.
+- [~] privacy policy and terms live, every processor listed — **dokumen
+  selesai, belum live.** `app/privacy.html` dan `app/terms.html` dibuat
+  2026-12-10 (3.204 dan 2.943 byte), salinannya di
+  `replica/launch/privacy.md` dan `replica/launch/terms.md`, dan keduanya
+  ditautkan di footer aplikasi. Isinya jujur: data hanya di localStorage
+  browser (key `akunlapis-v1`), tanpa server, tanpa akun, tanpa pelacakan,
+  tanpa processor pihak ketiga — kecuali tautan keluar yang dibuka pengguna
+  sendiri. Belum bisa disebut "live" karena belum ada situs live/host.
+  Tidak ada processor pihak ketiga yang disembunyikan.
+- [~] cookie banner — **tidak berlaku.** Aplikasi hanya memakai localStorage;
+  tidak ada cookie non-esensial. Kata "cookie" di `app/` hanya merujuk pada
+  indikator `cookieStored` (boolean yang ditandai user sendiri setelah login
+  di situs kerja), bukan cookie browser. Tidak ada banner cookie, dan tidak
+  diperlukan untuk prototipe ini. Bukan kegagalan.
+- [x] account deletion works — **lolos (lokal).** `deleteAccount(id)` di
+  `app/app.js`, menghapus akun beserta sesi, tugas, notifikasi, dan
+  catatan, dengan konfirmasi (teks konfirmasi baru dari voice brand sudah
+  diterapkan: "Akun, sesi, tugas, dan catatannya ikut terhapus dan tidak
+  bisa dikembalikan."). Tercakup test F05 yang lulus pada rerun 2026-12-10.
+  Catatan: penghapusan hanya lokal (localStorage); tidak ada akun server
+  yang dihapus karena tidak ada server.
+- [~] favicon, titles, OG image, emails, app icon are yours — **aset selesai
+  dan terpasang, template email belum ada.** Dibuat 2026-12-10 dari logo
+  brief (tiga lapis kartu bertumpuk, simbol + wordmark, Neo-Bento, dari nol,
+  tanpa meniru logo original):
+  `app/logo.svg` (650 byte), `app/favicon.svg` (526 byte),
+  `app/favicon-32.png` (32x32, terverifikasi via PIL),
+  `app/favicon-48.png` (48x48, terverifikasi),
+  `app/icon-1024.png` (1024x1024 RGB tanpa transparansi, terverifikasi),
+  `app/og-1200x630.png` (1200x630, terverifikasi). Favicon, meta OG
+  (og:title, og:description, og:image), apple-touch-icon, dan logo di header
+  sudah dipasang di `app/index.html`. Cek kontras WCAG: 14 pasang, 0 gagal AA
+  (dijalankan ulang 2026-12-10). Yang belum: template email (tidak ada email
+  di prototipe ini), dan `og:image` masih relatif (`og-1200x630.png`) —
+  perlu URL absolut saat deploy ke domain. Judul halaman sudah milik
+  AkunLapis.
+
+## Production
+
+- [~] separate production database, backups on, migrations in the deploy —
+  **tidak berlaku untuk prototipe statis ini.** Tidak ada server dan data
+  hanya localStorage di browser pengguna; `replica/schema.sql` (4 tabel)
+  belum pernah dijalankan. Bila AkunLapis suatu hari memakai server, item
+  ini wajib dipenuhi (database produksi terpisah + backup + migrasi).
+- [~] env vars set (names match .env.example) — **tidak berlaku untuk
+  prototipe statis.** `app/.env.example` ada dan hanya berisi nama variabel
+  tanpa nilai. Tidak ada host produksi dan tidak ada env var yang di-set.
+- [~] Stripe live: products, prices, webhook endpoint + secret, one real
+  purchase refunded — **tidak berlaku.** Tidak ada Stripe di prototipe ini;
+  pricing satu tier gratis (`replica/launch/pricing.md`), tidak ada fitur
+  berbayar.
+- [~] OAuth redirect URIs and origins include the production domain —
+  **tidak berlaku.** Tidak ada OAuth (tidak ada login Google/Apple).
+- [~] Google OAuth verification approved (if using sensitive scopes) —
+  **tidak berlaku.** Tidak ada OAuth.
+- [~] email sending domain verified — **tidak berlaku.** Tidak ada email
+  transaksional.
+
+## Domain
+
+- [ ] A @ -> **tidak ada.** Tidak ada domain yang dibeli.
+- [ ] CNAME www -> **tidak ada.**
+- [ ] SPF, DKIM, DMARC set — **tidak ada** (tidak ada domain, tidak ada email).
+- [ ] canonical host chosen, the other redirects — **tidak ada.**
+- [ ] HTTPS valid — **tidak ada situs live.**
+
+## Watch
+
+- [ ] error tracking — **belum live.** Tidak ada Sentry atau sejenisnya di
+  `app/`; `replica/launch/launch-plan.md` menyatakan status ini apa adanya.
+  Tidak ada akun analytics/Sentry yang dibuat dalam perbaikan ini.
+- [ ] uptime checks — **tidak ada** (tidak ada situs live).
+- [ ] analytics — **belum live.** Tidak ada analytics di prototipe.
+- [ ] core flow done on the live site, desktop and phone — **tidak ada situs
+  live.** Alur inti hanya teruji lokal via Playwright (63 test lulus).
+
+## Pekerjaan yang selesai dalam perbaikan web 2026-12-10
+
+- 10 string voice baru di `replica/brand.md` diterapkan ke `app/index.html`
+  dan `app/app.js` (string 2 dan 3 sudah sesuai, jadi tidak berubah; judul
+  notifikasi "Kuota disinkronkan" dan label pill "Sesi kedaluwarsa"
+  dipertahankan sebagai label, bukan kalimat voice). Selector di
+  `e2e/f01-add-account.spec.ts`, `e2e/f02-switch-account.spec.ts`, dan
+  `e2e/f05-manage-account.spec.ts` diperbarui mengikuti string baru.
+  Playwright 63/63 lulus, smoke data 22 lulus.
+- Privacy policy + terms ditulis (HTML + salinan Markdown) dan ditautkan di
+  footer.
+- Aset brand dibuat dan dipasang (logo.svg, favicon.svg, favicon 32/48,
+  icon 1024, OG 1200x630) dengan ukuran piksel terverifikasi.
+- Production build diputuskan sebagai situs statis dan didokumentasikan;
+  single-file diregenerasi (69.288 byte).
+
+## Pekerjaan lain yang masih kurang (dari langkah sebelumnya)
+
+- Cek trademark resmi (USPTO/EUIPO/WIPO/Kanada) dan cek domain untuk
+  "AkunLapis" belum dijalankan.
+- Waitlist/beta, URL support, dan formulir belum ada.
+- Error tracking, uptime check, dan analytics belum live.
+- Domain belum dibeli (oleh pengguna), DNS + HTTPS belum diatur.
+- Izin deploy dari pengguna belum diminta/diberikan — langkah ini memang
+  berhenti di preflight.
+
+## Syarat sebelum deploy bisa dilanjutkan
+
+1. Tutup 5 must-have partial (jalan satu-satunya: Android native) atau
+   putuskan secara eksplisit untuk ship web dengan batasan yang dinyatakan
+   jujur — parity harus mencapai ambang dan must-have harus selesai menurut
+   skill.
+2. Sweep rebrand exit 0: putuskan nasib tautan keluar `https://muse.ai`
+   (hapus, atau dapatkan pengecualian yang didokumentasikan dan diterima
+   pengguna — skill saat ini mensyaratkan tanpa pengecualian; keputusan
+   sementara dalam perbaikan ini: tautan dipertahankan karena bagian alur
+   inti).
+3. ~~Buat production build yang sesungguhnya~~ — **diputuskan: deploy sebagai
+   situs statis** (didokumentasikan 2026-12-10, bukti di atas).
+4. ~~Tulis dan publikasikan privacy policy + terms~~ — **dokumen selesai dan
+   tertaut; "live" mengikuti deploy statis.**
+5. ~~Buat favicon, app icon 1024, gambar OG/sosial 1200x630~~ — **selesai dan
+   terpasang; tersisa template email dan URL absolut og:image saat deploy.**
+6. Buat database produksi terpisah + backup + migrasi, dan set env var di host
+   — hanya berlaku bila ada server; saat ini tidak berlaku (statis).
+7. Pasang error tracking, uptime check, dan analytics.
+8. Beli domain (oleh pengguna), atur DNS + HTTPS, pilih canonical host.
+9. Buat waitlist + URL support.
+10. Jalankan cek trademark resmi dan cek domain.
+11. ~~Terapkan 10 string voice baru + jalankan ulang 63 test Playwright~~ —
+    **selesai 2026-12-10: 63/63 lulus.**
+12. Minta izin deploy dari pengguna setelah preflight hijau, lalu uji alur
+    inti di situs live dari desktop dan telepon.
+
+URL live: belum ada. DNS records: belum ada. Pemantauan minggu pertama:
+belum ada (tidak ada situs live).
