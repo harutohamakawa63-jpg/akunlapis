@@ -107,5 +107,22 @@ check('X-E2 baris akun rusak dibuang', () => {
   assert.strictEqual(loaded.accounts[0].id, 'acc-ok');
 });
 
+check('ERR-1 log error dibatasi 20 entri, terbaru dulu', () => {
+  app.clearErrorLog();
+  for (let i = 0; i < 25; i++) app.recordError('Error ' + i, 'test');
+  const log = app.listErrorLog();
+  assert.strictEqual(log.length, 20);
+  assert.strictEqual(log[0].message, 'Error 24');
+});
+check('ERR-2 log error rusak jatuh ke kosong tanpa crash', () => {
+  global.localStorage.setItem('akunlapis-errors-v1', '{bukan json');
+  assert.deepStrictEqual(app.listErrorLog(), []);
+});
+check('ERR-3 hapus log error mengosongkan', () => {
+  app.recordError('Error hapus', 'test');
+  app.clearErrorLog();
+  assert.deepStrictEqual(app.listErrorLog(), []);
+});
+
 console.log(`\nSmoke test: ${passed} lulus, ${failed} gagal`);
 process.exit(failed ? 1 : 0);
