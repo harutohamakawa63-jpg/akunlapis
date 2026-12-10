@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Waitlist — AkunLapis</title>
+<meta name="description" content="Waitlist AkunLapis: daftar nama dan email, tersimpan di browser Anda saja, belum terkirim ke server mana pun.">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="app-header">
+  <div class="header-inner">
+    <div>
+      <h1>AkunLapis</h1>
+      <p class="subtitle">Waitlist</p>
+    </div>
+    <p class="prototype-badge">Prototipe</p>
+  </div>
+</header>
+<main id="main" class="content" tabindex="-1">
+  <p class="muted">Terakhir diperbarui: 10 Desember 2026.</p>
+
+  <h2>Daftar waitlist beta</h2>
+  <p>AkunLapis masih prototipe web dan belum dibuka untuk umum. Isi nama dan email di bawah bila Anda mau ikut beta tertutup nanti.</p>
+
+  <div class="notice"><strong>Baca dulu, supaya jelas:</strong> daftar ini hanya tersimpan di localStorage browser ini saja (kunci <code>akunlapis-waitlist-v1</code>). Daftar ini <strong>belum terkirim ke server mana pun</strong>, karena belum ada server waitlist. Bila server waitlist dibangun nanti, data ini perlu Anda isi ulang. Tidak ada email konfirmasi yang dikirim.</div>
+
+  <form id="waitlist-form">
+    <div class="field">
+      <label for="waitlist-name">Nama</label>
+      <input id="waitlist-name" name="waitlist-name" type="text" maxlength="60" placeholder="Nama Anda" autocomplete="name">
+    </div>
+    <div class="field">
+      <label for="waitlist-email">Email</label>
+      <input id="waitlist-email" name="waitlist-email" type="email" maxlength="120" placeholder="nama@contoh.id" autocomplete="email">
+    </div>
+    <p class="field-error" id="waitlist-error" hidden></p>
+    <button class="btn btn-primary" type="submit">Simpan di browser ini</button>
+  </form>
+
+  <p id="waitlist-status" class="muted" role="status"></p>
+  <p><button class="btn btn-small" id="waitlist-clear" type="button">Hapus daftar saya di browser ini</button></p>
+
+  <p><a href="index.html">Kembali ke AkunLapis</a> · <a href="support.html">Dukungan</a></p>
+</main>
+<footer class="app-footer">
+  <p>AkunLapis — prototipe web. <a href="privacy.html">Kebijakan Privasi</a> · <a href="terms.html">Syarat Penggunaan</a> · <a href="waitlist.html">Waitlist</a> · <a href="support.html">Dukungan</a></p>
+</footer>
+<script>
+(function () {
+  'use strict';
+  var KEY = 'akunlapis-waitlist-v1';
+  var form = document.getElementById('waitlist-form');
+  var nameEl = document.getElementById('waitlist-name');
+  var emailEl = document.getElementById('waitlist-email');
+  var errEl = document.getElementById('waitlist-error');
+  var statusEl = document.getElementById('waitlist-status');
+  function load() {
+    try {
+      var raw = localStorage.getItem(KEY);
+      if (!raw) return [];
+      var list = JSON.parse(raw);
+      return Array.isArray(list) ? list : [];
+    } catch (e) { return []; }
+  }
+  function save(list) {
+    try { localStorage.setItem(KEY, JSON.stringify(list)); } catch (e) { /* abaikan: tetap lokal */ }
+  }
+  function render() {
+    var list = load();
+    statusEl.textContent = list.length === 0
+      ? 'Belum ada pendaftar di browser ini.'
+      : list.length + ' pendaftar tersimpan di browser ini (hanya di browser ini, belum terkirim ke mana pun).';
+  }
+  form.addEventListener('submit', function (e) {
+    e.preventDefault();
+    errEl.hidden = true;
+    var name = String(nameEl.value || '').trim();
+    var email = String(emailEl.value || '').trim().toLowerCase();
+    if (!name) { errEl.textContent = 'Isi dulu namanya.'; errEl.hidden = false; return; }
+    if (!email || email.indexOf('@') === -1 || email.indexOf('.') === -1) { errEl.textContent = 'Isi dulu email yang benar.'; errEl.hidden = false; return; }
+    var list = load();
+    if (list.some(function (w) { return w.email === email; })) { errEl.textContent = 'Email itu sudah ada di daftar browser ini.'; errEl.hidden = false; return; }
+    list.push({ name: name, email: email, at: new Date().toISOString() });
+    save(list);
+    nameEl.value = '';
+    emailEl.value = '';
+    render();
+    statusEl.textContent = 'Tersimpan di browser ini. Belum terkirim ke server mana pun.';
+  });
+  document.getElementById('waitlist-clear').addEventListener('click', function () {
+    try { localStorage.removeItem(KEY); } catch (e) { /* abaikan */ }
+    render();
+  });
+  render();
+})();
+</script>
+</body>
+</html>

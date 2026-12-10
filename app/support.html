@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dukungan — AkunLapis</title>
+<meta name="description" content="Dukungan AkunLapis: jawaban singkat dan jalur laporan lewat GitHub Issues. Tidak ada email support atau live chat.">
+<link rel="icon" type="image/svg+xml" href="favicon.svg">
+<link rel="stylesheet" href="tokens.css">
+<link rel="stylesheet" href="app.css">
+</head>
+<body>
+<header class="app-header">
+  <div class="header-inner">
+    <div>
+      <h1>AkunLapis</h1>
+      <p class="subtitle">Dukungan</p>
+    </div>
+    <p class="prototype-badge">Prototipe</p>
+  </div>
+</header>
+<main id="main" class="content" tabindex="-1">
+  <p class="muted">Terakhir diperbarui: 10 Desember 2026.</p>
+
+  <h2>Dukungan AkunLapis</h2>
+  <p>AkunLapis masih prototipe web. <strong>Tidak ada email support dan tidak ada live chat</strong>, karena belum ada layanan itu. Jalur dukungan yang ada:</p>
+
+  <div class="card">
+    <h3>Laporkan bug atau minta fitur</h3>
+    <p>Buka <a href="https://github.com/harutohamakawa63-jpg/akunlapis/issues" target="_blank" rel="noopener noreferrer">GitHub Issues repo AkunLapis</a> dan tulis masalahnya: apa yang Anda lakukan, apa yang terjadi, dan apa yang Anda harapkan. Tulis dalam Bahasa Indonesia atau Inggris.</p>
+  </div>
+
+  <h2>Pertanyaan yang sering ditanyakan</h2>
+
+  <div class="card">
+    <h3>Apakah AkunLapis membaca kuota saya otomatis?</h3>
+    <p>Tidak. Di prototipe web, Anda mengisi angka kuota sendiri dari situs kerja. AkunLapis tidak memanggil endpoint privat situs kerja dan tidak menyimpan kata sandi atau cookie situs kerja.</p>
+  </div>
+
+  <div class="card">
+    <h3>Apakah sesi tiap akun benar-benar terisolasi?</h3>
+    <p>Di web, data tiap akun dipisah di browser ini, tetapi cookie dan storage tidak terisolasi seperti WebView Android. Isolasi penuh adalah pekerjaan Android native yang belum dikerjakan.</p>
+  </div>
+
+  <div class="card">
+    <h3>Di mana data saya disimpan?</h3>
+    <p>Di browser Anda (localStorage, kunci <code>akunlapis-v1</code>). Tidak ada server AkunLapis yang menyimpan data Anda. Membersihkan data browser akan menghapus data AkunLapis.</p>
+  </div>
+
+  <div class="card">
+    <h3>Bisakah saya mengimpor akun dari alat sejenis?</h3>
+    <p>Belum. Importer belum dibangun. Bila Anda memakai alat multi-akun lain, tambah akun secara manual untuk sekarang.</p>
+  </div>
+
+  <div class="card">
+    <h3>Apakah AkunLapis aplikasi resmi situs kerja?</h3>
+    <p>Bukan. AkunLapis adalah container multi-akun buatan independen, bukan aplikasi resmi dan tidak berafiliasi dengan situs kerja mana pun.</p>
+  </div>
+
+  <div class="card">
+    <h3>Berapa biaya AkunLapis?</h3>
+    <p>Prototipe web ini gratis. Tidak ada tier berbayar saat ini.</p>
+  </div>
+
+  <div class="card">
+    <h3>Data saya hilang setelah membersihkan browser. Bisa dipulihkan?</h3>
+    <p>Tidak. Data hanya ada di browser Anda dan tidak ada salinannya di tempat lain. Itulah alasan AkunLapis tidak menjanjikan pemulihan data.</p>
+  </div>
+
+  <p><a href="index.html">Kembali ke AkunLapis</a> · <a href="waitlist.html">Waitlist</a> · <a href="privacy.html">Kebijakan Privasi</a></p>
+</main>
+<footer class="app-footer">
+  <p>AkunLapis — prototipe web. <a href="privacy.html">Kebijakan Privasi</a> · <a href="terms.html">Syarat Penggunaan</a> · <a href="waitlist.html">Waitlist</a> · <a href="support.html">Dukungan</a></p>
+</footer>
+</body>
+</html>
