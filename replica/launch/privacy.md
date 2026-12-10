@@ -12,7 +12,7 @@ Tidak ada pendaftaran akun, tidak ada kata sandi, dan tidak ada login Google/App
 
 ## 3. Tidak ada pelacakan dan tidak ada analytics
 
-Prototipe ini tidak memakai analytics, tidak memakai error tracking, dan tidak memakai cookie pelacakan. Tidak ada pihak ketiga yang menerima data Anda dari aplikasi ini.
+Prototipe ini tidak memakai analytics dan tidak memakai cookie pelacakan. Satu-satunya catatan error adalah log error lokal: bila aplikasi mengalami error, pesannya disimpan di localStorage browser Anda (kunci `akunlapis-errors-v1`, maksimal 20 entri terakhir) dan bisa Anda lihat dan hapus di halaman Monitor. Log itu tidak dikirim ke server mana pun dan bukan error tracking eksternal. Tidak ada pihak ketiga yang menerima data Anda dari aplikasi ini.
 
 ## 4. Satu-satunya pengiriman data: tautan yang Anda buka sendiri
 

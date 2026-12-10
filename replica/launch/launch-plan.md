@@ -82,9 +82,12 @@ beta adalah riset, bukan testimoni, sampai mereka memberi izin.
 
 - Keputusan deploy belum diberikan pengguna (langkah replica_deploy belum
   dijalankan, dan tidak dijalankan di sini).
-- Screenshot landing, favicon, app icon 1024x1024, dan gambar sosial
-  1200x630 belum dibuat (logo baru brief di `replica/brand.md`).
-- Kebijakan privasi, URL support, dan formulir waitlist belum ada.
+- Screenshot landing belum diambil (favicon, app icon 1024x1024, dan gambar
+  sosial 1200x630 sudah dibuat).
+- Kebijakan privasi sudah dibuat; waitlist dan URL support sudah dibuat
+  2026-12-10 (formulir lokal di `app/waitlist.html`, dukungan di
+  `app/support.html`, jalur laporan via GitHub Issues).
 - Cek trademark resmi belum dijalankan (lihat `replica/brand.md`).
-- 10 string voice baru belum diterapkan ke `app/` (lihat `replica/brand.md`).
-- Analytics dan error tracking belum live.
+- 10 string voice baru sudah diterapkan ke `app/` (lihat `replica/brand.md`).
+- Analytics dan error tracking eksternal belum live; yang ada hanya log
+  error lokal di browser pengguna (lihat `replica/deploy.md`).
